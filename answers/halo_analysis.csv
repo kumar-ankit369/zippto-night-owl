@@ -1,0 +1,11 @@
+test,night_users,others,diff,ci_low,ci_high,p_value,interpretation
+1. Descriptive: post-launch day orders per customer (8 wks),3.4391168599464765,3.437303221118915,0.001813638827561359,,,,Night users order almost the same number of DAY orders as everyone else (3.44 vs 3.44)
+2. Selection check: PRE-launch day orders per customer (8 wks before launch),3.4539473684210527,3.399128118188423,0.05481925023262946,,,,"Before night existed, future night users already ordered slightly more in the day (+0.055)"
+3. Change in day orders pre -> post: night users,-0.01483050847457612,,,,,,Night users' day ordering did not rise after launch (-0.015 orders)
+4. Change in day orders pre -> post: other customers,,0.03817510293049198,,,,,Other customers flat (+0.038 over 8 weeks)
+"5. Raw DiD: (night users post-pre) - (others post-pre), day orders",,,-0.0530056114050681,-0.15358766420981407,0.04757644139967787,0.30165164798056754,No day halo: DiD is slightly negative (-0.053 orders over 8 weeks = -0.007/week)
+"6. Matched DiD (pre-order deciles, weighted to night-user mix)",,,-0.03330122010761516,-0.08903615420033067,0.02243371398510035,,Matching on pre-launch order volume: still ~zero
+7. TWFE within night users: day orders in weeks WITH vs WITHOUT a night order,0.4258130918073281,0.43197622961183463,-0.0063113255135923245,-0.01703350940490491,0.00441085837772026,0.2486313256252185,"Within the same customer, weeks with a night order have the same day orders as weeks without (customer+week FE, cluster SE)"
+8. TWFE within night users: day orders per extra night order in the same week,,,0.0007133263078391754,-0.00764756939319186,0.00907422200887021,0.8671983698669882,No crowd-out and no crowd-in of daytime orders
+"9. Experiment (causal): day orders per assigned customer, free delivery vs control",3.4539292823964356,3.421299397186872,0.03262988520956345,-0.025975857290023066,0.09123562770914996,0.27516376799113584,"Free delivery did not increase day orders: +0.033/customer, CI -0.026 to +0.091, p=0.28"
+"10. Experiment (causal): day CM per assigned customer (Rs), free delivery vs control",328.65720891079724,323.67580904219693,4.981399868600306,-0.9871070152302366,10.949906752430849,0.10187861874146797,"No significant day-margin halo: +Rs 4.98, CI -0.99 to +10.95, p=0.10"

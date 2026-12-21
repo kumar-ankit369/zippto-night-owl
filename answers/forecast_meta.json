@@ -1,0 +1,146 @@
+{
+  "horizon": "2026-11-23 to 2026-12-20 (28 nights), first night after the last observed night 2026-11-22",
+  "method": "Level (mean of last 4 weeks, 2026-10-26..2026-11-22) x day-of-week factor (last 4 weeks) x damped log-linear trend (fitted on last 6 weeks, damping phi=0.8/week)",
+  "why": "Week-over-week growth in weeks 1-3 was the free-delivery novelty (experiment lift +38% in W1, ~0% by W8); a linear trend on all 8 weeks would extrapolate the decaying novelty. The damped trend fitted to the last 6 weeks keeps a modest -0.9%/week drift.",
+  "params": {
+    "level": 510.0,
+    "slope_per_week": -0.008782834562298471,
+    "damping": 0.8,
+    "level_weeks": 4,
+    "trend_weeks": 6,
+    "dow_factors": {
+      "0": 0.9848039215686275,
+      "1": 1.0220588235294117,
+      "2": 1.0294117647058822,
+      "3": 0.9558823529411765,
+      "4": 1.0127450980392156,
+      "5": 1.0058823529411764,
+      "6": 0.9892156862745098
+    },
+    "sigma_daily_log": 0.05494654771908133,
+    "sigma_level_log": 0.013752597121883007,
+    "slope_se_per_week": 0.003891841150157483,
+    "resid_autocorr_lag1": 0.1693792725789462,
+    "n_sim": 20000
+  },
+  "backtest": {
+    "train_end": "2026-11-08",
+    "test": "2026-11-09..2026-11-22 (14 nights)",
+    "mape_pct": 3.294906614392813,
+    "bias_orders_per_night": -6.3651223707647535,
+    "seasonal_naive_mape_pct": 3.466118252263936,
+    "flat_mean_mape_pct": 3.4831607318464948,
+    "interval_95_coverage_daily": 1.0,
+    "interval_80_coverage_daily": 0.8571428571428571,
+    "city": [
+      {
+        "city": "Bengaluru",
+        "backtest_mape_pct": 6.2781506706004855,
+        "backtest_bias": -0.38138240726464445
+      },
+      {
+        "city": "Mumbai",
+        "backtest_mape_pct": 10.242569767569211,
+        "backtest_bias": -6.188577545553867
+      },
+      {
+        "city": "Gurugram",
+        "backtest_mape_pct": 6.178983766578967,
+        "backtest_bias": 0.41423001630184636
+      },
+      {
+        "city": "Hyderabad",
+        "backtest_mape_pct": 7.573569682800932,
+        "backtest_bias": -0.07136814144006516
+      }
+    ]
+  },
+  "caveats": [
+    "Total night demand including the free-delivery arm at its steady state (week 8). If free delivery is switched off on Nov 23, expect a short-lived dip of up to ~5% for a week or two (from the experiment: W1 lift +4.5% total orders/customer decaying to 0).",
+    "Excludes any holiday / New Year effect (Dec 20 is the last forecast night; Christmas week is outside the horizon).",
+    "Store count is fixed at 16 night-enabled stores; no new store openings or closures assumed.",
+    "Prediction intervals come from a 20,000-path simulation with level, slope and daily noise uncertainty; daily intervals are wide (\u00b1~12%), 4-week totals tight (\u00b1~4-5%)."
+  ],
+  "city_weekly": [
+    {
+      "week": 1,
+      "city": "Bengaluru",
+      "forecast_orders": 1189.3
+    },
+    {
+      "week": 1,
+      "city": "Gurugram",
+      "forecast_orders": 630.3
+    },
+    {
+      "week": 1,
+      "city": "Hyderabad",
+      "forecast_orders": 600.5
+    },
+    {
+      "week": 1,
+      "city": "Mumbai",
+      "forecast_orders": 1096.9
+    },
+    {
+      "week": 2,
+      "city": "Bengaluru",
+      "forecast_orders": 1183.5
+    },
+    {
+      "week": 2,
+      "city": "Gurugram",
+      "forecast_orders": 627.2
+    },
+    {
+      "week": 2,
+      "city": "Hyderabad",
+      "forecast_orders": 597.3
+    },
+    {
+      "week": 2,
+      "city": "Mumbai",
+      "forecast_orders": 1094.8
+    },
+    {
+      "week": 3,
+      "city": "Bengaluru",
+      "forecast_orders": 1178.9
+    },
+    {
+      "week": 3,
+      "city": "Gurugram",
+      "forecast_orders": 624.8
+    },
+    {
+      "week": 3,
+      "city": "Hyderabad",
+      "forecast_orders": 594.7
+    },
+    {
+      "week": 3,
+      "city": "Mumbai",
+      "forecast_orders": 1093.1
+    },
+    {
+      "week": 4,
+      "city": "Bengaluru",
+      "forecast_orders": 1175.2
+    },
+    {
+      "week": 4,
+      "city": "Gurugram",
+      "forecast_orders": 622.9
+    },
+    {
+      "week": 4,
+      "city": "Hyderabad",
+      "forecast_orders": 592.7
+    },
+    {
+      "week": 4,
+      "city": "Mumbai",
+      "forecast_orders": 1091.8
+    }
+  ]
+}

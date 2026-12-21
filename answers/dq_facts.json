@@ -1,0 +1,57 @@
+{
+  "raw_rows": 340249,
+  "test_rows": 917,
+  "dedup_removed": 3685,
+  "dup_breakdown": {
+    "cross_system_utc_ist": 1543.0,
+    "exact_same_source": 1127.0,
+    "city_spelling_conflict": 1015.0,
+    "value_conflict": 0.0,
+    "total_dup_ids": 3685.0
+  },
+  "utc_rows": 100118,
+  "noncanon": 100952,
+  "refund_rows": 10005,
+  "refund_matched": 10005,
+  "refund_amt_total": -3374553.4499999946,
+  "refunded_delivered": 10005,
+  "cancelled_n": 8661,
+  "cancelled_gmv": 4844611.57,
+  "delivered_n": 316981,
+  "store_nights": 896,
+  "store_cost_total": 2060799.9999999488,
+  "phantom_night_refunds": 2946,
+  "phantom_closed_store": 1251,
+  "phantom_prelaunch": 1461,
+  "naive": {
+    "prelaunch_misclassified": 3413.0,
+    "naive_night_delivered": 27289.0,
+    "naive_free_zero_share": 0.768,
+    "naive_free_n": 14411.0
+  },
+  "real_night_closed": 0,
+  "prelaunch_night_orders": 0,
+  "min_store_night": 10,
+  "zero_fee_after": [
+    {
+      "experiment_group": "control",
+      "is_night": false,
+      "z": 0.0
+    },
+    {
+      "experiment_group": "control",
+      "is_night": true,
+      "z": 0.0
+    },
+    {
+      "experiment_group": "free_delivery",
+      "is_night": false,
+      "z": 0.0
+    },
+    {
+      "experiment_group": "free_delivery",
+      "is_night": true,
+      "z": 1.0
+    }
+  ]
+}

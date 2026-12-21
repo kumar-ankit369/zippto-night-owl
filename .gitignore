@@ -1,0 +1,27 @@
+# Raw data (download the zip from the dataset release; do not commit)
+zippto.zip
+data/*.csv
+data/*.json
+data/cost_rider_by_hour.csv
+data/processed/*.duckdb
+data/processed/*.duckdb.wal
+data/raw/
+
+# Exploratory scratch work and previews
+scripts/
+answers/_*.txt
+answers/_*.json
+*.tmp
+*.log
+
+# Python / Jupyter / OS
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.DS_Store
+Thumbs.db
+
+# Local browser profiles / test artefacts
+chrome-prof/

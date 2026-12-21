@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zippto Night Owl — Night-order profitability & experiment dashboard</title>
+  <meta name="description" content="Are late-night orders making or losing money? Unit economics, 12 answers, a 42,000-customer free-delivery experiment, store drill-down, 4-week forecast and an ask-the-data chat.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">Z</div>
+      <div>
+        <div class="brand-name">Zippto Night Owl</div>
+        <div class="brand-sub">Night-order profitability &amp; free-delivery experiment readout</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <a class="navlink" href="#overview">Overview</a>
+      <a class="navlink" href="#economics">Unit economics</a>
+      <a class="navlink" href="#experiment">Experiment</a>
+      <a class="navlink" href="#stores">Stores</a>
+      <a class="navlink" href="#bonus">Forecast &amp; halo</a>
+      <a class="navlink" href="#ask">Ask the data</a>
+      <a class="navlink" href="#method">Method</a>
+      <a class="btn" href="report/CFO_Memo_1page.pdf" target="_blank" rel="noopener">CFO memo (1-page)</a>
+      <a class="btn ghost" href="report/Zippto_Night_Owl_Report.pdf" target="_blank" rel="noopener">Full report (PDF)</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============================== HERO ============================== -->
+  <section class="hero" id="overview">
+    <div class="hero-grid">
+      <div>
+        <div class="kicker">56 nights &middot; 29,343 night orders &middot; 16 night stores &middot; 4 cities &middot; 28 Sep &ndash; 22 Nov 2026</div>
+        <h1>Night orders lose <span class="neg">&#8377;24.36</span> per order &mdash; and free delivery made the hole deeper.</h1>
+        <p class="lede">
+          Night (00:00&ndash;04:00 IST) is <b>16.9% of delivered orders</b> and <b>14.4% of GMV</b>, but it lost
+          <b>&#8377;7.15 lakh</b> in its first 56 nights while daytime earned <b>+&#8377;136.99 lakh</b>.
+          A 42,000-customer randomised test shows free delivery lifted night order frequency by <b>14.9%</b> &mdash;
+          mostly a three-week novelty that faded to zero by week 8 &mdash; while cutting contribution margin by
+          <b>&#8377;24.57 per order</b>. The problem is not demand; it is the price, the rider surcharge and store density.
+        </p>
+        <div class="hero-chips">
+          <span class="chip red">Night CM / order <b>&minus;&#8377;24.36</b></span>
+          <span class="chip red">Night CM, 56 nights <b>&minus;&#8377;7.15 L</b></span>
+          <span class="chip amber">Free delivery: <b>+14.9% orders</b>, <b>&minus;&#8377;24.57 CM/order</b></span>
+          <span class="chip">Break-even at &#8377;25 fee <b>38.9 orders / store-night</b></span>
+          <span class="chip teal">4-week night forecast <b>13,994 orders</b></span>
+        </div>
+      </div>
+      <aside class="verdict">
+        <div class="verdict-tag">The decision</div>
+        <h3>End blanket free night delivery. Charge &#8377;25 at night, keep Bengaluru &amp; Mumbai, fix or pause Gurugram &amp; Hyderabad.</h3>
+        <ul>
+          <li><b>Price:</b> restoring the &#8377;25 night fee on today&rsquo;s order mix adds <b>+&#8377;3.94 L</b> in 56 nights (loss shrinks from &#8377;7.15 L to &#8377;3.21 L).</li>
+          <li><b>Density:</b> at the &#8377;25 fee a store-night needs <b>38.9 orders</b>. All 8 Bengaluru/Mumbai stores clear it; all 8 Gurugram/Hyderabad stores average 22&ndash;24 orders/night.</li>
+          <li><b>Portfolio:</b> exit or subsidise only with a plan &mdash; charging &#8377;25 and focusing on Bengaluru + Mumbai turns night into <b>+&#8377;0.98 L</b> profit in 56 nights on 19,043 orders.</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============================== FILTERS ============================== -->
+  <div class="filters" id="filters">
+    <span class="filter-title">&#9788; Filters</span>
+    <div class="filter-group"><label for="fCity">City</label>
+      <select id="fCity"><option value="all">All cities</option><option>Bengaluru</option><option>Mumbai</option><option>Gurugram</option><option>Hyderabad</option></select></div>
+    <div class="filter-group"><label for="fBand">Hour band</label>
+      <select id="fBand"><option value="all">All hours</option><option value="0">Night 00&ndash;04</option><option value="1">Morning 06&ndash;12</option><option value="2">Afternoon 12&ndash;16</option><option value="3">Evening 16&ndash;20</option><option value="4">Late 20&ndash;24</option></select></div>
+    <div class="filter-group"><label for="fWeek">Week</label>
+      <select id="fWeek"><option value="all">All 8 weeks</option></select></div>
+    <div class="filter-group"><label for="fGroup">Experiment group</label>
+      <select id="fGroup"><option value="all">Both groups</option><option value="0">Control (&#8377;25 night fee)</option><option value="1">Free delivery</option></select></div>
+    <button class="reset-btn" id="resetFilters" type="button">Reset</button>
+    <span class="filter-note" id="filterNote">Loading&hellip;</span>
+  </div>
+
+  <!-- ============================== KPIS ============================== -->
+  <section id="kpis">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow">Live cut of the cleaned warehouse</div>
+        <h2>Performance of the current selection</h2>
+        <p>Delivered orders only for revenue, margin and service KPIs (cancelled orders carry no revenue or cost; they appear only in the cancellation-rate card). Post-launch period: 28 Sep &ndash; 22 Nov 2026, 56 nights.</p>
+      </div>
+    </div>
+    <div class="kpi-grid" id="kpiPrimary"></div>
+    <div class="kpi-grid secondary" id="kpiSecondary"></div>
+  </section>
+
+  <!-- ============================== UNIT ECONOMICS ============================== -->
+  <section id="economics">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow">M2 &middot; Unit economics</div>
+        <h2>Where a night order&rsquo;s money goes</h2>
+        <p>Net revenue is 22% of (net GMV after refunds &minus; discount) plus the delivery fee. Night orders then pay a &#8377;58 rider surcharge (vs &#8377;34 in the day), &#8377;7 packaging, and &#8377;2,300 per night-enabled store per night spread over that store-night&rsquo;s orders. Store cost is the swing factor.</p>
+      </div>
+    </div>
+    <div class="chart-grid">
+      <div class="card">
+        <h3>Contribution margin per order, by hour of day (IST)</h3>
+        <p class="card-sub">Hours 04&ndash;05 have no delivered orders (service closed). Night hours 00&ndash;03 pay the rider surcharge and carry store cost. Bars use the current city, week and group filters (hour-band filter ignored here).</p>
+        <div class="chart" id="chartHourly"></div>
+        <div class="card-foot" id="hourlyFoot"></div>
+      </div>
+      <div class="card">
+        <h3>Per-order P&amp;L bridge for the current selection</h3>
+        <p class="card-sub">From customer GMV to contribution margin. The 78% restaurant share is a pass-through, not Zippto revenue; promo discounts are funded by Zippto and reduce the commission base.</p>
+        <div class="chart" id="chartWaterfall"></div>
+        <div class="card-foot" id="waterfallFoot"></div>
+      </div>
+      <div class="card">
+        <h3>Contribution margin per order by hour band</h3>
+        <p class="card-sub">All bands under the current city, week and group filters; the selected hour band (if any) is highlighted. Hover for net revenue, rider, store cost and order counts.</p>
+        <div class="chart" id="chartBands"></div>
+        <div class="card-foot">Night <b>&minus;&#8377;24.36</b> vs +&#8377;92.95 to +&#8377;96.50 in the day (since launch, all groups, all cities).</div>
+      </div>
+      <div class="card">
+        <h3>Night contribution margin by city and fee regime</h3>
+        <p class="card-sub">Control paid &#8377;25 at night; the free-delivery arm paid &#8377;0. Hover for orders and store cost per order. Uses city, week and group filters; night orders only.</p>
+        <div class="chart" id="chartCityArm"></div>
+        <div class="card-foot" id="cityArmFoot">Bengaluru and Mumbai clear break-even at the &#8377;25 fee; Gurugram and Hyderabad lose &#8377;40+ per order even with it.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== EXPERIMENT ============================== -->
+  <section id="experiment">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow">M4 &middot; Free-delivery experiment readout</div>
+        <h2>Free delivery bought frequency, not customers &mdash; and it faded</h2>
+        <p>Customer-level randomisation on 28 Sep 2026: 21,098 free delivery vs 20,902 control (&#8377;25 night fee, &#8377;15 daytime fee in both arms). Intention-to-treat, 8 weeks, 42,000 assigned customers; 0% of them ordered at night before launch (night did not exist).</p>
+      </div>
+    </div>
+    <div class="exp-grid" id="expCards"></div>
+    <div class="chart-grid">
+      <div class="card">
+        <h3>Novelty: weekly night orders per arm</h3>
+        <p class="card-sub">Free delivery lifted night orders +37.9% in week 1. The lift decayed to +0.9% by week 8; a downward linear trend of &minus;0.0034 orders per customer per week (p = 5&times;10<sup>&minus;14</sup>).</p>
+        <div class="chart" id="chartWeeklyOrders"></div>
+      </div>
+      <div class="card">
+        <h3>The cost did not fade: weekly night contribution margin</h3>
+        <p class="card-sub">Night CM per assigned customer per week. Free delivery lost &#8377;3.2&ndash;3.4 per customer every week vs &#8377;0.6&ndash;1.1 in control &mdash; no convergence in cost, while the frequency lift faded.</p>
+        <div class="chart" id="chartWeeklyCm"></div>
+      </div>
+    </div>
+    <div class="chart-grid" style="grid-template-columns: 1.25fr 1fr;">
+      <div class="card">
+        <h3>ITT effects with 95% confidence intervals</h3>
+        <div class="table-wrap" id="expOutcomes"></div>
+        <div class="card-foot">Rates: unpooled normal-approx CI, pooled z-test p-value. Order-level money outcomes: OLS with customer-cluster-robust SE. All customer-level outcomes cover 20,902 control and 21,098 treated customers.</div>
+      </div>
+      <div class="card">
+        <h3>Randomisation, manipulation and robustness</h3>
+        <div class="check-list" id="expChecks"></div>
+        <div class="table-wrap" id="expScenarios" style="margin-top:12px"></div>
+        <div class="card-foot">Scenarios are 56-night P&amp;Ls on observed orders; store cost is &#8377;2,300 per active store-night in the scenario subset.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== STORES ============================== -->
+  <section id="stores">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow">Drill-down &middot; Store-night scorecard</div>
+        <h2>Which night stores pay for their &#8377;2,300?</h2>
+        <p>Click a store to inspect its weekly night orders. Table respects the city, week and experiment-group filters but always shows night orders (delivered). &ldquo;CM/order at &#8377;25 fee&rdquo; uses the control arm&rsquo;s per-order economics on each active store-night (averaged across nights, as in Q5b), minus &#8377;2,300 &divide; actual orders per store-night. Break-even = 2,300 &divide; CM before store.</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div class="table-wrap" id="storeTableWrap"></div>
+      <div class="card-foot" id="storeFoot"></div>
+    </div>
+    <div class="store-layout">
+      <div class="store-detail" id="storeDetail">
+        <h4 id="sdTitle">Select a store</h4>
+        <p class="sd-sub" id="sdSub">Click any row in the scorecard above.</p>
+        <div class="sd-stats" id="sdStats"></div>
+        <div class="chart" id="chartStoreDetail" style="height: 250px"></div>
+      </div>
+      <div class="card">
+        <h3>Break-even math</h3>
+        <p class="card-sub">A night-enabled store costs &#8377;2,300 per night whether it sells 10 or 60 orders. Break-even volume is therefore a simple ratio.</p>
+        <div class="formula" style="margin-top:10px">break-even orders/store-night
+  = 2,300 / CM before store per order
+
+at &#8377;25 fee: 2,300 / &#8377;59.13 = 38.9
+at &#8377;0 fee:  2,300 / &#8377;34.43 = 66.8
+blended now:     2,300 / &#8377;45.87 = 50.1
+actual volume:   29343 / 896 store-nights = 32.8</div>
+        <ul class="insight-list">
+          <li><b>8 of 16 stores</b> clear the &#8377;25-fee break-even: every Bengaluru store (44&ndash;46 orders/night) and every Mumbai store (39&ndash;41).</li>
+          <li><b>0 of 8</b> Gurugram/Hyderabad stores clear it: 22&ndash;24 orders/night, losing &#8377;37&ndash;46 per order even at the &#8377;25 fee.</li>
+          <li><b>All 896 store-nights</b> had at least 10 orders, so every night incurs the full cost &mdash; there are no nights where closing would have saved money after orders were placed.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== BONUS ============================== -->
+  <section id="bonus">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow">Bonus analyses</div>
+        <h2>Day halo &amp; four-week night-demand forecast</h2>
+        <p>Two questions the CFO will ask next: do night users also spend more in the day, and how many night orders should we staff for over the next four weeks?</p>
+      </div>
+    </div>
+    <div class="bonus-grid">
+      <div class="card">
+        <h3>4-week night-order forecast (23 Nov &ndash; 20 Dec 2026)</h3>
+        <p class="card-sub">Last 8 weeks actuals and 28-night forecast: level (last 4 weeks) &times; day-of-week factor &times; damped log-linear trend (last 6 weeks, &phi; = 0.8/week). Shaded bands: 80% and 95% intervals from 20,000 simulated paths.</p>
+        <div class="chart wide" id="chartForecast"></div>
+        <div class="card-foot" id="forecastFoot"></div>
+      </div>
+      <div class="card">
+        <h3>Forecast detail &amp; backtest</h3>
+        <div class="table-wrap" id="forecastTable"></div>
+        <div class="card-foot" id="forecastBacktest"></div>
+      </div>
+    </div>
+    <div class="chart-grid" style="grid-template-columns: 1fr 1.15fr;">
+      <div class="card">
+        <h3>Do night users order more during the day too?</h3>
+        <p class="card-sub">Five lenses on the day-halo question. If night orders merely shifted daytime demand, day orders would rise after launch or in the experiment&rsquo;s free-delivery arm. They do not.</p>
+        <div class="table-wrap" id="haloTable"></div>
+        <div class="card-foot">DiD = difference-in-differences vs other customers, 8 weeks pre vs 8 weeks post launch. TWFE = customer + week fixed effects among the 8,968 night users (balanced 8,968 &times; 8 panel, SE clustered by customer).</div>
+      </div>
+      <div class="card">
+        <h3>What the halo evidence says</h3>
+        <ul class="insight-list" style="margin-top:14px">
+          <li><b>No causal day halo.</b> Night users placed 3.44 day orders in the 8 post-launch weeks &mdash; statistically identical to everyone else (3.44) and to their own pre-launch rate (3.45).</li>
+          <li><b>Selection, not halo.</b> Future night users already ordered slightly more in the day before night existed (+0.055 orders over 8 weeks). Once matched on pre-launch volume, the difference disappears (&minus;0.033, CI &minus;0.089 to +0.022).</li>
+          <li><b>Night orders are additive.</b> Within the same customer, weeks with a night order have the same day orders as weeks without (&minus;0.006, p = 0.25), and each extra night order is uncorrelated with same-week day orders (+0.0007, p = 0.87).</li>
+          <li><b>The experiment seals it.</b> Free delivery did not increase day orders (+0.033/customer, CI &minus;0.026 to +0.091, p = 0.28) or day CM (+&#8377;4.98, p = 0.10).</li>
+          <li><b>Why it matters:</b> a night order is a new occasion, not a shift from daytime &mdash; so night demand is genuinely incremental, but so is its loss. Price it to stand on its own; do not justify free delivery as a daytime acquisition cost.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== ASK THE DATA ============================== -->
+  <section id="ask">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow">Bonus &middot; Ask the data</div>
+        <h2>Ask a question in plain English</h2>
+        <p>A deterministic, offline intent router over the same cleaned order-level data (no API key, no hallucinated numbers). Questions about orders, AOV, margin, cities, stores, refunds, discounts, SLA, retention or the experiment are answered live from the bundle; the experiment, halo and forecast answers come from the precomputed validated results.</p>
+      </div>
+    </div>
+    <div class="ask-wrap">
+      <div class="card chat-card">
+        <div class="chat-log" id="chatLog"></div>
+        <form class="chat-form" id="chatForm" autocomplete="off">
+          <input id="chatInput" type="text" placeholder="e.g. Are night orders profitable? What did free delivery do to margin?" aria-label="Ask the data">
+          <button type="submit">Ask</button>
+        </form>
+        <div class="suggests" id="suggests"></div>
+      </div>
+      <div class="card ask-side">
+        <h3>Questions worth asking</h3>
+        <p class="card-sub">Click a suggestion or try your own phrasing. The router recognises keywords and numbers.</p>
+        <div id="askSideList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== METHOD ============================== -->
+  <section id="method">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow">Method, data quality &amp; limitations</div>
+        <h2>Numbers you can trace back to a row</h2>
+        <p>Everything on this page is generated by <code>pipeline/build_warehouse.py</code> &rarr; <code>pipeline/run_experiment.py</code> &rarr; <code>pipeline/run_analysis.py</code> &rarr; <code>dashboard/build_static.py</code>. The same SQL and Python produce the PDF report, the Streamlit app and the CSV answers.</p>
+      </div>
+    </div>
+    <div class="method-grid">
+      <div class="card">
+        <h3>Unit-economics formula</h3>
+        <div class="formula" style="margin-top:10px">net_gmv      = gmv + refund_amt (refunds are negative)
+net_revenue  = 0.22 &times; (net_gmv &minus; discount) + delivery_fee
+rider_cost   = 00&ndash;03: &#8377;58 | 04&ndash;05 &amp; 22&ndash;23: &#8377;42 | 06&ndash;21: &#8377;34
+packaging    = &#8377;7 per order
+store_cost   = &#8377;2,300 / delivered night orders
+               at that store on that night (&#8377;0 by day)
+CM           = net_revenue &minus; rider &minus; packaging &minus; store_cost</div>
+        <div class="card-foot">Night = 00:00&ndash;04:00 IST. Launch = 28 Sep 2026 00:00 IST; 56 nights &times; 16 night-enabled stores = 896 store-nights, all with &ge; 10 orders. Cancelled orders are excluded from GMV and margin.</div>
+      </div>
+      <div class="card">
+        <h3>Cleaning cascade (raw 340,249 rows &rarr; 316,981 delivered orders)</h3>
+        <div class="table-wrap" id="dqTable"></div>
+        <div class="card-foot">Full issue log, evidence and before/after counts: <code>answers/dq_audit.csv</code>; SQL: <code>sql/01_clean.sql</code>.</div>
+      </div>
+      <div class="card">
+        <h3>Assumptions &amp; honest limitations</h3>
+        <ul class="insight-list">
+          <li><b>Reconstructed questions.</b> The brief did not include the 12-question list or answer key; the 12 questions were reconstructed to cover every metric the brief asks for (documented in <code>answers/answers_table.md</code>).</li>
+          <li><b>No items/promos tables.</b> Only an order-level discount field and promo code exist; no basket, no promo budget, no marketing spend. &ldquo;Profit&rdquo; means contribution margin, not fully loaded P&amp;L.</li>
+          <li><b>Store cost allocation.</b> &#8377;2,300 is allocated per delivered night order in that store-night. It is a fixed cost; per-order allocation is the right lens for the keep-open/close decision, not for short-run order pricing.</li>
+          <li><b>No visit-level funnel.</b> Conversion = share of assigned customers placing a night order (trial), not app-open-to-order rate.</li>
+          <li><b>8 weeks.</b> Novelty is measured over 8 weeks; a long-run brand or habit effect beyond that is outside the data.</li>
+          <li><b>Truncated last day.</b> 23 Nov has only refund rows; the 57th night is excluded from store cost and demand.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3>Data-quality log <span class="mut" style="font-weight:400; font-size:12.5px">(every issue, rows affected, fix, evidence)</span></h3>
+      <details class="dq" open><summary>Show / hide the 10 cleaning steps</summary><ol id="dqList"></ol></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+    <div>Zippto Night Owl case study &middot; data 3 Aug &ndash; 23 Nov 2026 &middot; prepared Dec 2026. Built with DuckDB, Python, Plotly and a lot of row counts.</div>
+    <div>
+      <a href="report/Zippto_Night_Owl_Report.pdf" target="_blank" rel="noopener">Full report (PDF)</a> &nbsp;&middot;&nbsp;
+      <a href="report/CFO_Memo_1page.pdf" target="_blank" rel="noopener">CFO memo (1 page)</a> &nbsp;&middot;&nbsp;
+      <a href="https://github.com/kumar-ankit369/zippto-night-owl" target="_blank" rel="noopener">Source on GitHub</a>
+    </div>
+  </div>
+</footer>
+
+<script src="data/orders_bundle.js"></script>
+<script src="js/core.js"></script>
+<script src="js/economics.js"></script>
+<script src="js/experiment.js"></script>
+<script src="js/bonus.js"></script>
+<script src="js/ask.js"></script>
+<script src="js/init.js"></script>
+</body>
+</html>

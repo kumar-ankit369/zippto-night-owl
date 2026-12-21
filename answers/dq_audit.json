@@ -1,0 +1,92 @@
+[
+  {
+    "step": 1,
+    "issue": "Raw orders ingested",
+    "rows_before": 340249,
+    "rows_affected": 0,
+    "rows_after": 340249,
+    "fix": "None - baseline",
+    "evidence": "340,249 rows x 15 columns; 2026-08-03 06:00 to 2026-11-23 05:03 IST once timezone-fixed"
+  },
+  {
+    "step": 2,
+    "issue": "Test orders (is_test = TRUE)",
+    "rows_before": 340249,
+    "rows_affected": 917,
+    "rows_after": 339332,
+    "fix": "Drop rows where is_test = TRUE",
+    "evidence": "917 orders with GMV = Rs 1.00 exactly, delivery_fee mostly Rs 15, no row in customers.csv and no experiment assignment; synthetic probes"
+  },
+  {
+    "step": 3,
+    "issue": "Duplicate order_id (cross-system + same-source)",
+    "rows_before": 339332,
+    "rows_affected": 3685,
+    "rows_after": 335647,
+    "fix": "ROW_NUMBER() OVER (PARTITION BY order_id) keep app row, one row per order_id",
+    "evidence": "1543 app-vs-legacy_pos (same order, timestamps 5h30m apart = UTC vs IST), 1127 exact same-source copies, 1015 same-source copies differing only in city spelling. GMV conflicts inside duplicate groups: 0"
+  },
+  {
+    "step": 4,
+    "issue": "Mixed timezones: legacy_pos in UTC, app in IST",
+    "rows_before": 335647,
+    "rows_affected": 100118,
+    "rows_after": 335647,
+    "fix": "legacy_pos timestamps +05:30 to IST; app timestamps already IST; all analysis on ts_ist",
+    "evidence": "1543 duplicate pairs differ by exactly 5h30m. Raw-hour night classification is wrong for legacy_pos: IST 00:00-04:00 is stored as 18:30-22:30 UTC (looks like late evening) while IST 05:30-09:30 is stored as 00:00-04:00 UTC (looks like night); 27,289 delivered orders fall in raw hours 0-3, incl. 3,413 pre-launch rows that look like night orders. Manipulation check: zero-fee share among free-delivery night orders was 76.8% on raw hours vs 100.0% after conversion"
+  },
+  {
+    "step": 5,
+    "issue": "City spellings: 13 variants for 4 cities",
+    "rows_before": 335647,
+    "rows_affected": 100952,
+    "rows_after": 335647,
+    "fix": "Map to 4 canonical cities (Bengaluru: Bengaluru/Bangalore/BLR/bengaluru; Mumbai: Mumbai/Bombay/mumbai; Gurugram: Gurugram/Gurgaon/gurugram; Hyderabad: Hyderabad/Hyd/hyderabad)",
+    "evidence": "13 distinct raw spellings; after mapping 0 mismatches against stores.city and 0 against riders.city"
+  },
+  {
+    "step": 6,
+    "issue": "Refund rows stored as negative-GMV orders (order_id = Oxxxx-R)",
+    "rows_before": 335647,
+    "rows_affected": 10005,
+    "rows_after": 325642,
+    "fix": "Match -R rows to base order_id, resolve as refund_amt on the delivered order (net_gmv = gmv + refund_amt); never counted as orders or as night orders",
+    "evidence": "10005 refund rows (after removing 123 duplicate refund rows), 10005/10005 matched a DELIVERED order, same customer & store, amount 20-100% of base GMV (mean 60%), recorded exactly 6h after order. Rs -33.7 L netted off GMV. Before the fix 2946 refund rows landed in 00:00-04:00 by their own timestamp (order time + 6h), incl. 1461 pre-launch rows - the only source of 'night orders' before launch - and 1251 rows at night-closed stores; after the fix 0 night orders occur at night-closed stores and 0 delivered night orders exist before launch"
+  },
+  {
+    "step": 7,
+    "issue": "Cancelled orders carry positive GMV but were never fulfilled",
+    "rows_before": 325642,
+    "rows_affected": 8661,
+    "rows_after": 316981,
+    "fix": "Keep for cancellation-rate KPIs; exclude from GMV, AOV, net revenue and margin (zero revenue, zero cost)",
+    "evidence": "8661 cancelled orders, Rs 48.4 L of booked-but-never-delivered GMV, no delivered_minutes; 0 refunds attached to cancelled orders"
+  },
+  {
+    "step": 8,
+    "issue": "promo_code NULL = no promo; delivered_minutes NULL only on non-delivered rows",
+    "rows_before": 316981,
+    "rows_affected": 259991,
+    "rows_after": 316981,
+    "fix": "Replace NULL promo with 'NONE'; NULL delivered_minutes only on cancelled/refunded rows so 0 remain after cleaning",
+    "evidence": "delivered rows with NULL delivered_minutes: 0; NULL experiment_group: 0; hours 04-05 have 0 delivered orders (service closed 04:00-06:00)"
+  },
+  {
+    "step": 9,
+    "issue": "Night store cost (Rs 2,300 per night-enabled store per night)",
+    "rows_before": 316981,
+    "rows_affected": 29343,
+    "rows_after": 316981,
+    "fix": "56 nights (2026-09-28..2026-11-22) x 16 night-enabled stores = 896 store-nights, Rs 2,300 / that store-night's delivered night orders",
+    "evidence": "896 store-nights, min 10 orders in any store-night (no empty nights); total allocated Rs 20.61 L = 56*16*2300. Truncated 57th night (Nov 23) has zero orders and is excluded (would add Rs 36,800 of cost with no demand)"
+  },
+  {
+    "step": 10,
+    "issue": "Referential integrity checks",
+    "rows_before": 316981,
+    "rows_affected": 0,
+    "rows_after": 316981,
+    "fix": "No fix needed",
+    "evidence": "order vs store city mismatches: 0; rider vs store city mismatches: 0; night orders at night-closed stores: 0; pre-launch night orders: 0"
+  }
+]
