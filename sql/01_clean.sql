@@ -58,7 +58,7 @@ FROM staged
 WHERE rn = 1;
 
 -- ---------- 3. TIMEZONE: legacy_pos UTC -> IST (+05:30) ---------------
--- PROOF it is UTC: 1,547 duplicate pairs (same order_id, app vs legacy_pos)
+-- PROOF it is UTC: 1,543 duplicate pairs (same order_id, app vs legacy_pos)
 -- differ by exactly 5h30m, and after conversion 100.0% of free_delivery
 -- night orders have delivery_fee = 0 vs 76.8% on raw timestamps.
 CREATE OR REPLACE TABLE orders_ist AS
