@@ -15,6 +15,7 @@ A 42,000-customer randomised test of free night delivery made it worse: frequenc
 | **Interactive dashboard** (GitHub Pages, no login) | **https://kumar-ankit369.github.io/zippto-night-owl/** |
 | **Full analysis report** (24 pages, PDF) | [report/Zippto_Night_Owl_Report.pdf](report/Zippto_Night_Owl_Report.pdf) · [live via dashboard site](https://kumar-ankit369.github.io/zippto-night-owl/report/Zippto_Night_Owl_Report.pdf) |
 | **1-page CFO memo** (PDF) | [report/CFO_Memo_1page.pdf](report/CFO_Memo_1page.pdf) · [live via dashboard site](https://kumar-ankit369.github.io/zippto-night-owl/report/CFO_Memo_1page.pdf) |
+| **Report + CFO memo in one PDF** (25 pages — single submission file) | [report/Zippto_Night_Owl_Report_and_CFO_Memo.pdf](report/Zippto_Night_Owl_Report_and_CFO_Memo.pdf) · [live via dashboard site](https://kumar-ankit369.github.io/zippto-night-owl/report/Zippto_Night_Owl_Report_and_CFO_Memo.pdf) |
 | **Analysis notebook** (executed, tables + charts, runs on the committed processed tables) | [notebook/zippto_night_owl_analysis.ipynb](notebook/zippto_night_owl_analysis.ipynb) |
 | **SQL** — cleaning (M1), unit-economics views (M2), 12 questions + 7 companion queries | [sql/01_clean.sql](sql/01_clean.sql) · [sql/02_unit_economics.sql](sql/02_unit_economics.sql) · [sql/03_twelve_questions.sql](sql/03_twelve_questions.sql) |
 | **Answer table** (12 reconstructed questions, each with its query block) | [answers/answers_table.md](answers/answers_table.md) · [answers/answers_table.csv](answers/answers_table.csv) |
@@ -213,6 +214,7 @@ python dashboard/build_static.py          # docs/data/orders_bundle.js
 python pipeline/make_charts.py            # report/charts/*.png (7 figures)
 python pipeline/make_report.py            # report/Zippto_Night_Owl_Report.pdf (24 pages)
 python pipeline/make_memo.py              # report/CFO_Memo_1page.pdf (1 page, enforced)
+python pipeline/make_submission_pack.py   # report/Zippto_Night_Owl_Report_and_CFO_Memo.pdf (25 pages: report + memo)
 jupyter nbconvert --to notebook --execute --inplace notebook/zippto_night_owl_analysis.ipynb
 ```
 
