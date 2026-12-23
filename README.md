@@ -115,7 +115,7 @@ Full audit with rows before/after and evidence: [answers/dq_audit.csv](answers/d
 
 ## Experiment readout (M4) — and could it be wrong?
 
-Design: 42,000 customers randomised at launch into **control (20,902)** and **free night delivery (21,098)**; both arms paid ₹15 outside night hours. Eight weeks, intention-to-treat, full assigned-customer panels. Randomisation holds (SRM χ² = 0.91, p = 0.34; all pre-period covariates |SMD| < 0.02; 100% fee compliance at night).
+Design: 42,000 customers randomised at launch into **control (20,902)** and **free night delivery (21,098)**; both arms paid ₹15 outside night hours. Eight weeks, intention-to-treat, full assigned-customer panels. Randomisation holds (SRM χ² = 0.91, p = 0.34; all pre-period covariates |SMD| < 0.05, largest 0.031 — two are nominally significant at p < 0.01 only because n = 42,000 makes tiny differences detectable, and CUPED/OLS-adjusted estimates agree; 100% fee compliance at night).
 
 | Outcome (per assigned customer, 8 weeks) | Control | Free delivery | Difference [95% CI] | p |
 |---|---:|---:|---:|---:|
