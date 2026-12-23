@@ -35,13 +35,14 @@ SELECT * FROM raw_orders WHERE NOT is_test;
 
 -- ---------- 2. DEDUPE BY order_id (3,685 rows removed) ----------------
 -- 3,685 non-test order_ids appear twice:
---   * 1,547 are the same order ingested by both `app` (IST, naive) and
+--   * 1,543 are the same order ingested by both `app` (IST, naive) and
 --     `legacy_pos` (UTC, trailing Z) -> timestamps differ by exactly 5h30m.
---   * 1,132 are same-source duplicates (identical, or identical except a
---     different city spelling).
--- All 15 business fields except city spelling / created_at / source agree
--- inside every duplicate group, so keeping one row per order_id loses nothing.
--- Prefer the app row (it already carries IST); timezone is normalised next.
+--   * 1,127 are exact same-source duplicate rows.
+--   * 1,015 are same-source duplicates except a different city spelling.
+-- All business fields except city spelling / created_at / source agree
+-- inside every duplicate group (0 GMV conflicts), so keeping one row per
+-- order_id loses nothing. Prefer the app row (it already carries IST);
+-- timezone is normalised next.
 CREATE OR REPLACE TABLE orders_dedup AS
 WITH staged AS (
     SELECT *,
@@ -59,7 +60,7 @@ WHERE rn = 1;
 -- ---------- 3. TIMEZONE: legacy_pos UTC -> IST (+05:30) ---------------
 -- PROOF it is UTC: 1,547 duplicate pairs (same order_id, app vs legacy_pos)
 -- differ by exactly 5h30m, and after conversion 100.0% of free_delivery
--- night orders have delivery_fee = 0 vs 78.7% before (manipulation check).
+-- night orders have delivery_fee = 0 vs 76.8% on raw timestamps.
 CREATE OR REPLACE TABLE orders_ist AS
 SELECT * EXCLUDE (ts_raw, is_utc),
        ts_raw + CASE WHEN is_utc THEN INTERVAL '5 hours 30 minutes'
