@@ -42,7 +42,7 @@ A 42,000-customer randomised test of free night delivery made it worse: frequenc
 | AOV | ₹475.08 | ₹575.30 |
 | Refund rate | 4.62% | 2.99% |
 | Net revenue per order | ₹110.87 | ₹136.69 |
-| Rider cost per order | ₹58.00 (₹42 at 04–05, 22–23) | ₹34.00 |
+| Rider cost per order | ₹58.00 (₹42 at 04–05, 22–23) | ₹34.81 (₹34 at 06–21, ₹42 at 22–23) |
 | Packaging per order | ₹7.00 | ₹7.00 |
 | Store cost per order | ₹70.23 (₹2,300 ÷ store-night orders) | ₹0.00 |
 | **Contribution margin per order** | **−₹24.36** | **+₹94.88** |
